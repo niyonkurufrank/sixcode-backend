@@ -1,13 +1,19 @@
-const { result } = require("pg");
-const pool = require("../src/config/db");
+const prisma = require("./config/prisma");
 const app = require("./app");
 const { PORT } = require("./config/env");
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
 
-pool.query("SELECT NOW()").then((result) => {
-    console.log("DB connected, rows:", result.rows);
-}).catch((err) => {
-    console.error("DB connection failed:", err.message);
-})
+async function start() {
+  try {
+    await prisma.$connect();
+    console.log("PostgreSQL connected (Prisma)");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    process.exit(1);
+  }
+}
+
+start();

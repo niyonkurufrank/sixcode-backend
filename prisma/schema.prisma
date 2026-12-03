@@ -7,11 +7,27 @@ datasource db {
   provider = "postgresql"
 }
 
-model blogs {
+model Blog {
   id          Int       @id @default(autoincrement())
   title       String    @db.VarChar(150)
   description String
   image_url   String?
+  author_id   Int?
+  author      User?     @relation(fields: [author_id], references: [id])
   created_at  DateTime? @default(now()) @db.Timestamptz(6)
-  updated_at  DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime? @updatedAt @db.Timestamptz(6)
+
+  @@map("blogs")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(50)
+  email      String   @unique @db.VarChar(255)
+  password   String
+  blogs      Blog[]
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@map("users")
 }

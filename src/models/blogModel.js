@@ -1,32 +1,76 @@
-const pool = require("../config/db");
+const prisma = require("../config/prisma");
+
+const withAuthor = {
+  author: {
+    select: { id: true, name: true }
+  }
+};
 
 async function getAll(search) {
   if (search) {
-    const r = await pool.query("SELECT * FROM blogs WHERE title ILIKE $1 ORDER BY created_at DESC", [`%${search}%`]);
-    return r.rows;
+    return await prisma.blog.findMany({
+      where: {
+        title: {
+          contains: search,
+          mode: "insensitive"
+        }
+      },
+      orderBy: { created_at: "desc" },
+      include: withAuthor
+    });
   }
-  const r = await pool.query("SELECT * FROM blogs ORDER BY created_at DESC");
-  return r.rows;
+
+  return await prisma.blog.findMany({
+    orderBy: { created_at: "desc" },
+    include: withAuthor
+  });
 }
 
 async function findById(id) {
-  const r = await pool.query("SELECT * FROM blogs WHERE id = $1", [id]);
-  return r.rows[0];
+  const blogId = Number(id);
+  if (!Number.isInteger(blogId)) return null;
+
+  return await prisma.blog.findUnique({
+    where: { id: blogId },
+    include: withAuthor
+  });
 }
 
-async function create(title, description, image_url) {
-  const r = await pool.query("INSERT INTO blogs (title, description, image_url) VALUES ($1, $2, $3) RETURNING *", [title, description, image_url]);
-  return r.rows[0];
+async function create({ title, description, image_url, author_id }) {
+  return await prisma.blog.create({
+    data: { title, description, image_url, author_id },
+    include: withAuthor
+  });
 }
 
 async function update(id, title, description, image_url) {
-  const r = await pool.query("UPDATE blogs SET title=$1, description=$2, image_url=$3, updated_at=NOW() WHERE id=$4 RETURNING *", [title, description, image_url, id]);
-  return r.rows[0];
+  const blogId = Number(id);
+  if (!Number.isInteger(blogId)) return null;
+
+  try {
+    return await prisma.blog.update({
+      where: { id: blogId },
+      data: { title, description, image_url },
+      include: withAuthor
+    });
+  } catch (error) {
+    if (error.code === "P2025") return null;
+    throw error;
+  }
 }
 
 async function remove(id) {
-  const r = await pool.query("DELETE FROM blogs WHERE id=$1 RETURNING *", [id]);
-  return r.rows[0];
+  const blogId = Number(id);
+  if (!Number.isInteger(blogId)) return null;
+
+  try {
+    return await prisma.blog.delete({
+      where: { id: blogId }
+    });
+  } catch (error) {
+    if (error.code === "P2025") return null;
+    throw error;
+  }
 }
 
 module.exports = { getAll, findById, create, update, remove };
