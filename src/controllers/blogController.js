@@ -27,8 +27,7 @@ async function createBlog(req, res, next) {
     const data = await model.create({
       title,
       description,
-      image_url,
-      author_id: req.user.id
+      image_url
     });
     res.status(201).json({ success: true, message: "Blog created", data });
   } catch (error) {

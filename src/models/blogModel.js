@@ -1,9 +1,8 @@
+
 const prisma = require("../config/prisma");
 
 const withAuthor = {
-  author: {
-    select: { id: true, name: true }
-  }
+  author: true
 };
 
 async function getAll(search) {
@@ -36,9 +35,9 @@ async function findById(id) {
   });
 }
 
-async function create({ title, description, image_url, author_id }) {
+async function create({ title, description, image_url, }) {
   return await prisma.blog.create({
-    data: { title, description, image_url, author_id },
+    data: { title, description, image_url, },
     include: withAuthor
   });
 }

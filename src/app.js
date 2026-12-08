@@ -19,9 +19,9 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/api/health", healthRouter);
-app.use("/api/blogs", blogRouter);
-app.use("/api/auth", authRouter);
+app.use("/api/v1/health", healthRouter);
+app.use("/api/v1/blogs", blogRouter);
+app.use("/api/v1/auth", authRouter);
 app.use(notFound);
 app.use(errorHandler);
 
